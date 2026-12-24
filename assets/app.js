@@ -1,3 +1,4 @@
+if(!window.__WINTER_PERF__){window.__WINTER_PERF__={level:"high",particleScale:1,dprCap:2,maxHeight:1080,pixelBudget:3840};}
 /* Independent geometry adapted from MIT projects; full credits are embedded in the HTML. */
 var WinterCore = (() => {
   'use strict';
@@ -4955,7 +4956,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
 ;
 (() => {
   "use strict";
-  const C = WinterCore, $ = (id) => document.getElementById(id), sourceHTML = `<!doctype html> ` + document.documentElement.outerHTML.replace('<script src="assets/app.js"></script>', '<script data-winter-source="">' + String(window.__APP_JS__ || "") + '</script>');
+  const C = WinterCore, $ = (id) => document.getElementById(id), sourceHTML = `<!doctype html> ` + document.documentElement.outerHTML.replace(/<script src="assets\/app\.js[^"]*"><\/script>/, '<script data-winter-source="">' + String(window.__APP_JS__ || "").replace(/<\/script>/gi,"<\\/script>") + '</script>');
   let seed = {}, artData = { layouts: {}, files: {} };
   try {
     seed = JSON.parse($("card-data").textContent);
@@ -5628,5 +5629,15 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     for (const button of document.querySelectorAll("[data-cover]")) markBonus("bonusCovers", button.dataset.cover, button.querySelector("span"));
   }
   syncSound(), startMusic(), toyCardAssets && $("toy-startup")?.remove(), Object.defineProperty(window, "WinterLetter", { value: { getState: () => structuredClone(state), exportHTML, getStats: () => ({ scene, editorOpen, open: cardOpen, viewing, giftFlow: giftFlow?.getStats(), paused: tree.paused, elapsed: tree.elapsed, save: fileSave.getStats(), music: { enabled: state.music, playing: !!musicTimer && audio?.state === "running", context: audio?.state || "unavailable" }, viewport: viewport.getStats(), support: supportGate.getStats(), photoCount: photoImages.filter(Boolean).length, photoUpload: photoUpload.getStats(), storageProblem, pointCount: tree.points.length, treeRender: tree.getStats?.() || { renderer: "Canvas2D" }, cardRender: cardHost?.getStats() }), seek: (t, clock) => tree.seek(t, clock) }, writable: !1 });
-window.__WinterArt={artData,refresh:()=>cardHost?.update()};
+window.__WinterArt={artData,refresh:()=>cardHost?.update(),ensureCover:async cover=>{
+  if(!cover||cover==="photo"||artData.layouts[cover])return;
+  try{
+    const txt=await fetch("assets/data/art-"+encodeURIComponent(cover)+".json?v=4").then(r=>{if(!r.ok)throw Error(r.status);return r.text();});
+    const shard=JSON.parse(txt);
+    Object.assign(artData.layouts,shard.layouts||{});Object.assign(artData.files,shard.files||{});
+    const el=document.getElementById("art-data");if(el)el.textContent=JSON.stringify(artData);
+    cardHost?.update();
+  }catch(err){console.warn("补载封面失败",cover,err);}
+}};
+if(!artData.layouts[state.cover])window.__WinterArt.ensureCover(state.cover);
 })();
