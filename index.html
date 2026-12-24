@@ -8,30 +8,39 @@ const table={high:{particleScale:.85,dprCap:1.85,maxHeight:960,pixelBudget:3000}
 window.__WINTER_PERF__=Object.assign({level},table[level]);
 const $=id=>document.getElementById(id),get=url=>fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.text();});
 const covers=["winter-moonlight", "forest-letter", "gift-atelier", "snow-town"];
-function applyArt(cover,text){
-  const cur=JSON.parse($("art-data").textContent||'{"layouts":{},"files":{}}');
+let cache={layouts:{},files:{}};
+function applyArt(text){
   const shard=JSON.parse(text);
-  Object.assign(cur.layouts,shard.layouts||{});Object.assign(cur.files,shard.files||{});
-  $("art-data").textContent=JSON.stringify(cur);
-  if(window.__WinterArt){Object.assign(window.__WinterArt.artData.layouts,cur.layouts);Object.assign(window.__WinterArt.artData.files,cur.files);}
+  Object.assign(cache.layouts,shard.layouts||{});Object.assign(cache.files,shard.files||{});
+  const json=JSON.stringify(cache);
+  $("art-data").textContent=json;
+  if(window.__WinterArt){
+    Object.assign(window.__WinterArt.artData.layouts,cache.layouts);
+    Object.assign(window.__WinterArt.artData.files,cache.files);
+    window.__WinterArt.refresh?.();
+  }
 }
 const loaded=new Set();
 window.__loadArtCover=cover=>{
   if(!cover||loaded.has(cover)||!covers.includes(cover))return Promise.resolve();
   loaded.add(cover);
-  return get("assets/data/art-"+cover+".json").then(t=>applyArt(cover,t)).catch(()=>loaded.delete(cover));
+  return get("assets/data/art-"+cover+".json").then(applyArt).catch(()=>loaded.delete(cover));
 };
-Promise.all([get("assets/data/card-data.json"),get("assets/data/license-data.json"),
-             get("assets/data/art-"+covers[0]+".json")]).then(([card,lic,art])=>{
-  $("card-data").textContent=card;$("license-data").textContent=lic;
-  loaded.add(covers[0]);applyArt(covers[0],art);
-  return get("assets/app.js");
-}).then(code=>{
-  window.__APP_JS__=code;
-  const s=document.createElement("script");s.src="assets/app.js";document.body.appendChild(s);
-  const prefetch=()=>covers.slice(1).forEach(c=>window.__loadArtCover(c));
-  setTimeout(prefetch,3500);
-  document.addEventListener("click",e=>{const b=e.target.closest?.("[data-cover]");if(b)window.__loadArtCover(b.dataset.cover);},true);
+Promise.all([get("assets/data/card-data.json"),get("assets/data/license-data.json"),get("assets/app.js")]).then(([card,lic,code])=>{
+  let defaultCover="gift-atelier";
+  try{defaultCover=JSON.parse(card)?.state?.cover||defaultCover;}catch{}
+  if(!covers.includes(defaultCover))covers.unshift(defaultCover);
+  else{covers.splice(covers.indexOf(defaultCover),1);covers.unshift(defaultCover);}
+  window.__WINTER_DEFAULT_COVER__=defaultCover;
+  return get("assets/data/art-"+defaultCover+".json").then(art=>{
+    $("card-data").textContent=card;$("license-data").textContent=lic;
+    loaded.add(defaultCover);applyArt(art);
+    window.__APP_JS__=code;
+    const el=document.createElement("script");el.src="assets/app.js";document.body.appendChild(el);
+    const prefetch=()=>covers.slice(1).forEach(c=>window.__loadArtCover(c));
+    setTimeout(prefetch,3500);
+    document.addEventListener("click",e=>{const t=e.target.closest?.("[data-cover]");if(t)window.__loadArtCover(t.dataset.cover);},true);
+  });
 }).catch(e=>console.error("资源加载失败",e));
 })();</script>
 <link rel="preload" href="assets/fonts.css" as="style"><link rel="preload" href="assets/app.js" as="script"><link rel="stylesheet" href="assets/fonts.css"><style data-winter-source="">

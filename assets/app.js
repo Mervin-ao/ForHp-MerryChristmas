@@ -5628,5 +5628,5 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
     for (const button of document.querySelectorAll("[data-cover]")) markBonus("bonusCovers", button.dataset.cover, button.querySelector("span"));
   }
   syncSound(), startMusic(), toyCardAssets && $("toy-startup")?.remove(), Object.defineProperty(window, "WinterLetter", { value: { getState: () => structuredClone(state), exportHTML, getStats: () => ({ scene, editorOpen, open: cardOpen, viewing, giftFlow: giftFlow?.getStats(), paused: tree.paused, elapsed: tree.elapsed, save: fileSave.getStats(), music: { enabled: state.music, playing: !!musicTimer && audio?.state === "running", context: audio?.state || "unavailable" }, viewport: viewport.getStats(), support: supportGate.getStats(), photoCount: photoImages.filter(Boolean).length, photoUpload: photoUpload.getStats(), storageProblem, pointCount: tree.points.length, treeRender: tree.getStats?.() || { renderer: "Canvas2D" }, cardRender: cardHost?.getStats() }), seek: (t, clock) => tree.seek(t, clock) }, writable: !1 });
-window.__WinterArt={artData};
+window.__WinterArt={artData,refresh:()=>cardHost?.update()};
 })();
