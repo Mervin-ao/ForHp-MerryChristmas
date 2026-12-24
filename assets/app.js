@@ -5632,7 +5632,7 @@ Mediabunny was loaded twice. This will likely cause Mediabunny not to work corre
 window.__WinterArt={artData,refresh:()=>cardHost?.update(),ensureCover:async cover=>{
   if(!cover||cover==="photo"||artData.layouts[cover])return;
   try{
-    const txt=await fetch("assets/data/art-"+encodeURIComponent(cover)+".json?v=4").then(r=>{if(!r.ok)throw Error(r.status);return r.text();});
+    const txt=await fetch("assets/data/art-"+encodeURIComponent(cover)+".json?v=5").then(r=>{if(!r.ok)throw Error(r.status);return r.text();});
     const shard=JSON.parse(txt);
     Object.assign(artData.layouts,shard.layouts||{});Object.assign(artData.files,shard.files||{});
     const el=document.getElementById("art-data");if(el)el.textContent=JSON.stringify(artData);
